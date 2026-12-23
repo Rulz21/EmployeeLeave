@@ -24,5 +24,7 @@ data class LeaveRequest(
     val startDate: String,
     val endDate: String,
     val status: String = "PENDING",
-    val reason: String
+    val reason: String,
+    val cancelReason: String? = null,   // CR-001: optional reason given by the employee
+    val cancelledAt: Long? = null       // CR-001: time of cancellation (epoch millis)
 )
