@@ -47,6 +47,10 @@ interface LeaveRequestDao {
 
     @Query("UPDATE leave_requests SET status = :newStatus WHERE id = :requestId")
     suspend fun updateRequestStatus(requestId: Int, newStatus: String)
+
+    // CR-001: only the owner's own PENDING request can be cancelled
+    @Query("UPDATE leave_requests SET status = 'CANCELLED', cancelReason = :reason, cancelledAt = :time WHERE id = :requestId AND userEmail = :email AND status = 'PENDING'")
+    suspend fun cancelRequest(requestId: Int, email: String, reason: String?, time: Long)
 }
 
 @Database(entities = [User::class, LeaveRequest::class], version = 3, exportSchema = true)

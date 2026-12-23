@@ -97,6 +97,15 @@ class LeaveViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    /** CR-001: cancel one of the signed-in employee's PENDING requests. */
+    fun cancelRequest(requestId: Int, reason: String?) {
+        val user = currentUser ?: return
+        viewModelScope.launch {
+            dbManager.cancelRequest(requestId, user.email, reason)
+            userRequests = dbManager.getRequestsByUser(user.email)
+        }
+    }
+
     fun loadAdminData() {
         viewModelScope.launch { refreshAdminData() }
     }

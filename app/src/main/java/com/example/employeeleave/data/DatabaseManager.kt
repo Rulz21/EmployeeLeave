@@ -85,23 +85,28 @@ class DatabaseManager(context: Context) {
     }
 
     suspend fun updateRequestStatus(requestId: Int, newStatus: String) {
+        // CR-001: a decision is only allowed while the request is still PENDING,
+        // so a cancelled request can never be approved and deducted.
+        val request = requestDao.getRequestById(requestId) ?: return
+        if (request.status != "PENDING") return
         if (newStatus == "APPROVED") {
-            val request = requestDao.getRequestById(requestId)
-            if (request != null && request.status != "APPROVED") {
-                val user = userDao.getUserByEmail(request.userEmail)
-                if (user != null) {
-                    val duration = calculateDuration(request.startDate, request.endDate)
-                    val updatedUser = when (request.leaveType) {
-                        "Annual Leave" -> user.copy(annualBalance = user.annualBalance - duration)
-                        "Sick Leave" -> user.copy(sickBalance = user.sickBalance - duration)
-                        "Personal Leave" -> user.copy(personalBalance = user.personalBalance - duration)
-                        else -> user
-                    }
-                    userDao.insertUser(updatedUser)
+            val user = userDao.getUserByEmail(request.userEmail)
+            if (user != null) {
+                val duration = calculateDuration(request.startDate, request.endDate)
+                val updatedUser = when (request.leaveType) {
+                    "Annual Leave" -> user.copy(annualBalance = user.annualBalance - duration)
+                    "Sick Leave" -> user.copy(sickBalance = user.sickBalance - duration)
+                    "Personal Leave" -> user.copy(personalBalance = user.personalBalance - duration)
+                    else -> user
                 }
+                userDao.insertUser(updatedUser)
             }
         }
         requestDao.updateRequestStatus(requestId, newStatus)
+    }
+
+    suspend fun cancelRequest(requestId: Int, email: String, reason: String?) {
+        requestDao.cancelRequest(requestId, email, reason, System.currentTimeMillis())
     }
 
     private fun calculateDuration(startDate: String, endDate: String): Int {

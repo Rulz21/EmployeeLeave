@@ -91,7 +91,10 @@ fun LeaveAppNavigation(viewModel: LeaveViewModel = viewModel()) {
         composable("my_requests") {
             MyRequestsScreen(
                 requests = viewModel.userRequests,
-                onBackClick = { navController.popBackStack() }
+                onBackClick = { navController.popBackStack() },
+                onCancelRequest = { requestId, reason ->
+                    viewModel.cancelRequest(requestId, reason)
+                }
             )
         }
 
