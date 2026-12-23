@@ -197,36 +197,48 @@ fun ActionButton(
 }
 
 @Composable
-fun RequestCard(request: LeaveRequest) {
+fun RequestCard(request: LeaveRequest, onCancel: ((Int) -> Unit)? = null) {
     Card(
         colors = CardDefaults.cardColors(containerColor = Color(0xFFF9FAFB)),
         shape = RoundedCornerShape(8.dp),
         modifier = Modifier.fillMaxWidth()
     ) {
-        Row(
-            modifier = Modifier
-                .padding(16.dp)
-                .fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Column {
-                Text(request.leaveType, fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
+        Column {
+            Row(
+                modifier = Modifier
+                    .padding(16.dp)
+                    .fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column {
+                    Text(request.leaveType, fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
+                    Text(
+                        "${request.startDate} - ${request.endDate}",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = Color.Gray
+                    )
+                }
                 Text(
-                    "${request.startDate} - ${request.endDate}",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = Color.Gray
+                    text = request.status.lowercase().replaceFirstChar { it.uppercase() },
+                    fontWeight = FontWeight.Medium,
+                    color = when (request.status) {
+                        "APPROVED" -> Color(0xFF22C55E)
+                        "PENDING" -> Color(0xFFEAB308)
+                        "CANCELLED" -> Color.Gray
+                        else -> Color(0xFFEF4444)
+                    }
                 )
             }
-            Text(
-                text = request.status.lowercase().replaceFirstChar { it.uppercase() },
-                fontWeight = FontWeight.Medium,
-                color = when (request.status) {
-                    "APPROVED" -> Color(0xFF22C55E)
-                    "PENDING" -> Color(0xFFEAB308)
-                    else -> Color(0xFFEF4444)
+            // CR-001: the cancel action is optional, so the Home screen does not show it
+            if (onCancel != null && request.status == "PENDING") {
+                TextButton(
+                    onClick = { onCancel(request.id) },
+                    modifier = Modifier.padding(start = 8.dp, bottom = 4.dp)
+                ) {
+                    Text("Cancel request", color = Color(0xFFEF4444))
                 }
-            )
+            }
         }
     }
 }

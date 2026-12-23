@@ -12,7 +12,7 @@ This project was originally built for a Mobile App Development course. It is now
 2. **Employee Management Module**: manages employee records and leave balances.
 3. **Leave Application Module**: lets employees apply for Annual, Sick or Personal leave.
 4. **Leave Approval Module**: lets admins approve or reject leave requests.
-5. **Leave History & Reporting Module**: shows leave requests, their status and a leave calendar.
+5. **Leave History & Reporting Module**: shows leave requests, their status and a leave calendar. Employees can cancel a request while it is still pending.
 
 ---
 
@@ -81,12 +81,12 @@ The APK is generated at `app/build/outputs/apk/debug/app-debug.apk`.
 
 | Role | How to log in |
 |---|---|
-| **Admin** | Email `admin@company.com`, password `admin`. The admin account is created automatically on first login. |
+| **Admin** | On a new installation, tap **Sign Up** and select the **Admin** role. Only the first account can be an admin; after that the Admin option is hidden. |
 | **Employee** | Tap **Sign Up**, enter a name, email and password, and select the **Employee** role. |
 
 New employees start with these leave balances: **Annual 14 days, Sick 7 days, Personal 3 days**.
 
-> Note: data is stored locally on the device. Uninstalling the app, clearing app data, or changing the database schema resets all accounts and requests.
+> Note: data is stored locally on the device. Uninstalling the app or clearing app data resets all accounts and requests. Upgrading from v1.0 keeps existing data: the database migrates from version 2 to version 3 automatically.
 
 ---
 
@@ -120,7 +120,7 @@ app/src/main/java/com/example/employeeleave/
 
 ## Database Schema
 
-Database name: `leave_management_database` (Room, version 2)
+Database name: `leave_management_database` (Room, version 3; schema files exported to `app/schemas/`)
 
 **`users`**
 
@@ -143,8 +143,10 @@ Database name: `leave_management_database` (Room, version 2)
 | leaveType | String | Annual Leave / Sick Leave / Personal Leave |
 | startDate | String | Format `MMM dd, yyyy` |
 | endDate | String | Format `MMM dd, yyyy` |
-| status | String | `PENDING`, `APPROVED` or `REJECTED` |
+| status | String | `PENDING`, `APPROVED`, `REJECTED` or `CANCELLED` |
 | reason | String | |
+| cancelReason | String, nullable | Optional reason given when the employee cancels (added in v3) |
+| cancelledAt | Long, nullable | Time of cancellation in epoch milliseconds (added in v3) |
 
 ---
 

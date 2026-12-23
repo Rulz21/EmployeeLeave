@@ -7,11 +7,16 @@ import com.example.employeeleave.utils.HashUtils
 
 class DatabaseManager(context: Context) {
 
-    val db = AppDatabase.getDatabase(context)
+    private val db = AppDatabase.getDatabase(context)
     private val userDao = db.userDao()
     private val requestDao = db.leaveRequestDao()
 
-    suspend fun createUserProfile(name: String, email: String, password: String, role: String = "EMPLOYEE") {
+    /**
+     * Creates a user. Returns false when an Admin account is requested but an admin
+     * already exists (CR-003: only the first admin may register as Admin).
+     */
+    suspend fun createUserProfile(name: String, email: String, password: String, role: String = "EMPLOYEE"): Boolean {
+        if (role == "ADMIN" && adminExists()) return false
         val hashedPassword = HashUtils.hashPassword(password)
         val newUser = if (role == "ADMIN") {
             User(
@@ -32,10 +37,23 @@ class DatabaseManager(context: Context) {
             )
         }
         userDao.insertUser(newUser)
+        return true
     }
 
     suspend fun getUserProfile(email: String): User? {
         return userDao.getUserByEmail(email)
+    }
+
+    suspend fun adminExists(): Boolean {
+        return userDao.countAdmins() > 0
+    }
+
+    suspend fun getAllUsers(): List<User> {
+        return userDao.getAllUsers()
+    }
+
+    suspend fun getRequestsByUser(email: String): List<LeaveRequest> {
+        return requestDao.getRequestsByUser(email)
     }
 
     suspend fun submitLeaveRequest(request: LeaveRequest) {
@@ -67,23 +85,28 @@ class DatabaseManager(context: Context) {
     }
 
     suspend fun updateRequestStatus(requestId: Int, newStatus: String) {
+        // CR-001: a decision is only allowed while the request is still PENDING,
+        // so a cancelled request can never be approved and deducted.
+        val request = requestDao.getRequestById(requestId) ?: return
+        if (request.status != "PENDING") return
         if (newStatus == "APPROVED") {
-            val request = requestDao.getRequestById(requestId)
-            if (request != null && request.status != "APPROVED") {
-                val user = userDao.getUserByEmail(request.userEmail)
-                if (user != null) {
-                    val duration = calculateDuration(request.startDate, request.endDate)
-                    val updatedUser = when (request.leaveType) {
-                        "Annual Leave" -> user.copy(annualBalance = user.annualBalance - duration)
-                        "Sick Leave" -> user.copy(sickBalance = user.sickBalance - duration)
-                        "Personal Leave" -> user.copy(personalBalance = user.personalBalance - duration)
-                        else -> user
-                    }
-                    userDao.insertUser(updatedUser)
+            val user = userDao.getUserByEmail(request.userEmail)
+            if (user != null) {
+                val duration = calculateDuration(request.startDate, request.endDate)
+                val updatedUser = when (request.leaveType) {
+                    "Annual Leave" -> user.copy(annualBalance = user.annualBalance - duration)
+                    "Sick Leave" -> user.copy(sickBalance = user.sickBalance - duration)
+                    "Personal Leave" -> user.copy(personalBalance = user.personalBalance - duration)
+                    else -> user
                 }
+                userDao.insertUser(updatedUser)
             }
         }
         requestDao.updateRequestStatus(requestId, newStatus)
+    }
+
+    suspend fun cancelRequest(requestId: Int, email: String, reason: String?) {
+        requestDao.cancelRequest(requestId, email, reason, System.currentTimeMillis())
     }
 
     private fun calculateDuration(startDate: String, endDate: String): Int {
