@@ -7,7 +7,7 @@ import com.example.employeeleave.utils.HashUtils
 
 class DatabaseManager(context: Context) {
 
-    val db = AppDatabase.getDatabase(context)
+    private val db = AppDatabase.getDatabase(context)
     private val userDao = db.userDao()
     private val requestDao = db.leaveRequestDao()
 
@@ -46,6 +46,14 @@ class DatabaseManager(context: Context) {
 
     suspend fun adminExists(): Boolean {
         return userDao.countAdmins() > 0
+    }
+
+    suspend fun getAllUsers(): List<User> {
+        return userDao.getAllUsers()
+    }
+
+    suspend fun getRequestsByUser(email: String): List<LeaveRequest> {
+        return requestDao.getRequestsByUser(email)
     }
 
     suspend fun submitLeaveRequest(request: LeaveRequest) {
