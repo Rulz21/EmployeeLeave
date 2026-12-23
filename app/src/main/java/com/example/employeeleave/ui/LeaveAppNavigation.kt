@@ -44,16 +44,7 @@ fun LeaveAppNavigation() {
                                 }
                             }
                         } else {
-                            // Simple way to handle "admin" login for testing if no DB entries yet
-                            if (enteredEmail == "admin@company.com" && enteredPassword == "admin") {
-                                dbManager.createUserProfile("Admin", "admin@company.com", "admin", "ADMIN")
-                                currentUser = dbManager.getUserProfile("admin@company.com")
-                                navController.navigate("admin_home") {
-                                    popUpTo("login") { inclusive = true }
-                                }
-                            } else {
-                                onError("Invalid email or password")
-                            }
+                            onError("Invalid email or password")
                         }
                     }
                 },
@@ -64,7 +55,13 @@ fun LeaveAppNavigation() {
         }
 
         composable("sign_up") {
+            var allowAdmin by remember { mutableStateOf(false) }
+            LaunchedEffect(Unit) {
+                allowAdmin = !dbManager.adminExists()
+            }
+
             SignUpScreen(
+                allowAdmin = allowAdmin,
                 onNavigateBack = {
                     navController.popBackStack()
                 },
@@ -74,13 +71,17 @@ fun LeaveAppNavigation() {
                         if (existingUser != null) {
                             onError("User with this email already exists")
                         } else {
-                            dbManager.createUserProfile(
+                            val created = dbManager.createUserProfile(
                                 name = enteredName,
                                 email = enteredEmail,
                                 password = enteredPassword,
                                 role = enteredRole
                             )
-                            navController.popBackStack()
+                            if (created) {
+                                navController.popBackStack()
+                            } else {
+                                onError("An admin account already exists")
+                            }
                         }
                     }
                 }
