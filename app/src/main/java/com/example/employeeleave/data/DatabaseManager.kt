@@ -38,6 +38,14 @@ class DatabaseManager(context: Context) {
         return userDao.getUserByEmail(email)
     }
 
+    suspend fun getAllUsers(): List<User> {
+        return userDao.getAllUsers()
+    }
+
+    suspend fun getRequestsByUser(email: String): List<LeaveRequest> {
+        return requestDao.getRequestsByUser(email)
+    }
+
     suspend fun submitLeaveRequest(request: LeaveRequest) {
         requestDao.insertRequest(request)
     }
