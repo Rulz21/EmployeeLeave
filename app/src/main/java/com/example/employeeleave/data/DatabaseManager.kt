@@ -7,7 +7,7 @@ import com.example.employeeleave.utils.HashUtils
 
 class DatabaseManager(context: Context) {
 
-    val db = AppDatabase.getDatabase(context)
+    private val db = AppDatabase.getDatabase(context)
     private val userDao = db.userDao()
     private val requestDao = db.leaveRequestDao()
 
