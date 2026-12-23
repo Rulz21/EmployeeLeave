@@ -81,7 +81,7 @@ The APK is generated at `app/build/outputs/apk/debug/app-debug.apk`.
 
 | Role | How to log in |
 |---|---|
-| **Admin** | Email `admin@company.com`, password `admin`. The admin account is created automatically on first login. |
+| **Admin** | On a new installation, tap **Sign Up** and select the **Admin** role. Only the first account can be an admin; after that the Admin option is hidden. |
 | **Employee** | Tap **Sign Up**, enter a name, email and password, and select the **Employee** role. |
 
 New employees start with these leave balances: **Annual 14 days, Sick 7 days, Personal 3 days**.
