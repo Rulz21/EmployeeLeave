@@ -11,7 +11,12 @@ class DatabaseManager(context: Context) {
     private val userDao = db.userDao()
     private val requestDao = db.leaveRequestDao()
 
-    suspend fun createUserProfile(name: String, email: String, password: String, role: String = "EMPLOYEE") {
+    /**
+     * Creates a user. Returns false when an Admin account is requested but an admin
+     * already exists (CR-003: only the first admin may register as Admin).
+     */
+    suspend fun createUserProfile(name: String, email: String, password: String, role: String = "EMPLOYEE"): Boolean {
+        if (role == "ADMIN" && adminExists()) return false
         val hashedPassword = HashUtils.hashPassword(password)
         val newUser = if (role == "ADMIN") {
             User(
@@ -32,10 +37,15 @@ class DatabaseManager(context: Context) {
             )
         }
         userDao.insertUser(newUser)
+        return true
     }
 
     suspend fun getUserProfile(email: String): User? {
         return userDao.getUserByEmail(email)
+    }
+
+    suspend fun adminExists(): Boolean {
+        return userDao.countAdmins() > 0
     }
 
     suspend fun submitLeaveRequest(request: LeaveRequest) {
