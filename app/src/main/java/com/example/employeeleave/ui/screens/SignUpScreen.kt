@@ -18,7 +18,8 @@ import kotlinx.coroutines.launch
 @Composable
 fun SignUpScreen(
     onNavigateBack: () -> Unit,
-    onRegisterSuccess: (String, String, String, String, (String) -> Unit) -> Unit
+    onRegisterSuccess: (String, String, String, String, (String) -> Unit) -> Unit,
+    allowAdmin: Boolean = false
 ) {
     var name by remember { mutableStateOf("") }
     var email by remember { mutableStateOf("") }
@@ -140,13 +141,16 @@ fun SignUpScreen(
                         colors = RadioButtonDefaults.colors(selectedColor = purpleTheme)
                     )
                     Text("Employee")
-                    Spacer(modifier = Modifier.width(16.dp))
-                    RadioButton(
-                        selected = selectedRole == "ADMIN",
-                        onClick = { selectedRole = "ADMIN" },
-                        colors = RadioButtonDefaults.colors(selectedColor = purpleTheme)
-                    )
-                    Text("Admin")
+                    // CR-003: the Admin option is shown only while no admin account exists
+                    if (allowAdmin) {
+                        Spacer(modifier = Modifier.width(16.dp))
+                        RadioButton(
+                            selected = selectedRole == "ADMIN",
+                            onClick = { selectedRole = "ADMIN" },
+                            colors = RadioButtonDefaults.colors(selectedColor = purpleTheme)
+                        )
+                        Text("Admin")
+                    }
                 }
             }
 
@@ -167,7 +171,8 @@ fun SignUpScreen(
                             snackbarHostState.showSnackbar("Password must be at least 6 characters")
                         }
                     } else {
-                        onRegisterSuccess(name, email, password, selectedRole) { error ->
+                        val role = if (allowAdmin) selectedRole else "EMPLOYEE"
+                        onRegisterSuccess(name, email, password, role) { error ->
                             scope.launch {
                                 snackbarHostState.showSnackbar(error)
                             }

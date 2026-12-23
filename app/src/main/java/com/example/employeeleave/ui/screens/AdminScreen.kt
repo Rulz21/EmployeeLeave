@@ -3,6 +3,8 @@ package com.example.employeeleave.ui.screens
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -130,11 +132,14 @@ fun AdminRequestsTab(
     onReject: (Int) -> Unit
 ) {
     var selectedStatus by remember { mutableStateOf("PENDING") }
-    val statuses = listOf("PENDING", "APPROVED", "REJECTED")
+    val statuses = listOf("PENDING", "APPROVED", "REJECTED", "CANCELLED")  // CR-001: 4th filter
     val purpleTheme = Color(0xFFD188BE)
 
     Column(modifier = Modifier.padding(16.dp)) {
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.horizontalScroll(rememberScrollState())
+        ) {
             statuses.forEach { status ->
                 val isSelected = selectedStatus == status
                 Surface(
